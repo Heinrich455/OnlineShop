@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "Избранные книги";
+}
+@model IEnumerable<BookForDisplayViewModel>
+
+@if (Model.Any())
+{
+    <div class="row">
+        @foreach (var book in Model)
+        {
+            <div class="col-3 mb-3">
+                <div class="card shadow">
+                    <img class="card-img-top" src=@book.PhotoPath>
+                    <div class="card-body text-center">
+                        <a class="text-success" asp-controller="Product" asp-action="ShowProduct" asp-route-id="@book.Id">
+                            <h5>@book.Name</h5>
+                        </a>
+                        <h2 class="text-danger">@book.Cost.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</h2>
+                        <a class="btn btn-success" asp-controller="Basket" asp-action="AddBook" asp-route-bookId="@book.Id">Добавить в корзину</a>
+                        <br />
+                        <br />
+                        <a class="btn btn-danger" asp-controller="Favourites" asp-action="AddToBasket" asp-route-bookId="@book.Id">Добавить в корзину и<br />удалить из избранного</a>
+                        <br />
+                        <br />
+                        <a class="btn btn-warning" asp-controller="Favourites" asp-action="Remove" asp-route-bookId="@book.Id">Удалить из избранного</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="row mt-5">
+        <div class="col d-flex justify-content-center">
+            <a class="btn btn-outline-danger btn-lg" asp-controller="Favourites" asp-action="Clear">Очистить избранные</a>
+            <a class="btn btn-outline-primary btn-lg ms-3" asp-controller="Home" asp-action="Index">Продолжить покупки</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <h2 class="row-title">В списке избранного - нет товаров!</h2>
+    </div>
+    <div class="text-center m-5">
+        <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Index">Продолжить покупки</a>
+    </div>
+}

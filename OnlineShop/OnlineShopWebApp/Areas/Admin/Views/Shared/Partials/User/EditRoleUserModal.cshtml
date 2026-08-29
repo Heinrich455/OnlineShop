@@ -1,0 +1,22 @@
+﻿<div class="modal fade" id="editRoleUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Изменение роли</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editUserId" />
+                <div class="mb-3">
+                    <label class="form-label"><strong>Новая роль:</strong></label>
+                    <select id="newRoleId" class="form-select"> </select>
+                </div>
+                <div class="text-danger ajax-role-error"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="confirmEditRoleBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>

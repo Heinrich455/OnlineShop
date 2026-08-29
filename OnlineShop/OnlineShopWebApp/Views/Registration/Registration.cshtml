@@ -1,0 +1,42 @@
+﻿@{
+    ViewData["Title"] = "Регистрация";
+}
+
+@model RegistrationViewModel
+
+<style>
+    .validation-summary-errors {
+        color: red;
+    }
+</style>
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Регистрация</h2>
+    <form action="/Registration/Registration" method="post">
+        <div class="row justify-content-md-center">
+            <div class="col-md-6 col-lg-4 border p-4 rounded shadow-sm bg-light"> 
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                <div asp-validation-summary="All"></div>
+                <div class="mb-3">
+                    <label for="userName" class="form-label"> <strong>Регистрация:</strong></label>
+                    <input class="form-control" type="text" asp-for="Login" placeholder="Введите логин" autofocus />
+                    <span class="text-danger" asp-validation-for="Login"></span>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label"><strong>Пароль:</strong></label>
+                    <input type="password" class="form-control" asp-for="Password" placeholder="Введите пароль" />
+                    <span class="text-danger" asp-validation-for="Password"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label for="confirmPassword" class="form-label"><strong>Подтверждение пароля:</strong></label>
+                    <input class="form-control" type="password" asp-for="ConfirmPassword" placeholder="Подтвердите пароль" required />
+                    <span class="text-danger" asp-validation-for="ConfirmPassword"></span>
+                </div> 
+                <div class="d-grid gap-2 my-3">
+                    <button type="submit" class="btn btn-success"> Регистрация </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

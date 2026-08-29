@@ -1,0 +1,30 @@
+﻿@model DeliveryInfoViewModel
+
+<div asp-validation-summary="All"></div>
+
+<form asp-controller="Order" asp-action="Create" method="post">
+    <input type="hidden" asp-for="BasketId" />
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Имя:</label>
+        <input asp-for="Name" class="form-control" placeholder="Введите имя" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label">Адрес доставки:</label>
+        <input asp-for="Address" class="form-control" />
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label">Телефон:</label>
+        <input asp-for="Phone" class="form-control" type="tel" pattern="\d{4}-\d{3}-\d{4}" placeholder="+7 (XXX) XXX XX XX" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+        <button type="submit" class="btn btn-primary">Оплатить заказ</button>
+    </div>
+</form>

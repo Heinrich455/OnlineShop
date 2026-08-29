@@ -1,0 +1,42 @@
+﻿@model UserViewModel
+
+<div class="modal fade fs-5" id="infoUserModal-@Model.User.Id" tabindex="-1"
+     aria-labelledby="infoUserModalLabel-@Model.User.Id" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="infoUserModalLabel-@Model.User.Id"> Данные пользователя №@ViewData["UserNumber"] </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="dropdown ms-auto mt-3 me-3">
+                <button class="btn btn-primary btn-lg dropdown-toggle" type="button" id="actionDropdown" data-bs-toggle="dropdown">Действия</button>
+                <ul class="dropdown-menu" aria-labelledby="actionDropdown">
+                    <li><a class="dropdown-item" href="#" onclick="showEditPasswordModal(@Model.User.Id)">Сменить пароль</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="showEditUserModal(@Model.User.Id)">Редактировать</a></li>
+                    <li> <a class="dropdown-item" href="#" onclick="showEditRoleUserModal(@Model.User.Id, @Model.RoleId)">Смена прав доступа</a></li>
+                    <li> <a class="dropdown-item text-danger" href="#" onclick="showDeleteUserModal(@Model.User.Id, '@Html.Raw(Model.User.Email)')">Удалить</a></li>
+                </ul>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="Id" value="@Model.User.Id" />
+                <div class="row mb-4">
+                    <p><strong>Id Пользователя:</strong> @Model.User.Id</p>
+                    <p><strong>Логин:</strong> @Model.User.Email</p>
+                    <p><strong>Имя:</strong> @(string.IsNullOrWhiteSpace(Model.User.Name) ? "Не указано" : Model.User.Name)</p>
+                    <p><strong>Телефон:</strong> @(string.IsNullOrWhiteSpace(Model.User.PhoneNumber) ? "Не указан" : Model.User.PhoneNumber)</p>
+                    <p><strong>Адрес:</strong> @(string.IsNullOrWhiteSpace(Model.User.Address) ? "Не указан" : Model.User.Address)</p>
+                    @{
+                        var roleName = Model.RoleName ?? "Роль была удалена";
+                    }
+                    <p><strong>Роль:</strong> @roleName</p>
+                    <p><strong>Дата регистрации:</strong> @Model.User.DateOfRegistration.ToString("dd.MM.yyyy HH:mm.ss")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="Partials/User/DeleteUserModal" />
+<partial name="Partials/User/EditRoleUserModal" />
+<partial name="Partials/User/EditInformationUserModal" />
+<partial name="Partials/User/EditPasswordUserModal" model="Model" />

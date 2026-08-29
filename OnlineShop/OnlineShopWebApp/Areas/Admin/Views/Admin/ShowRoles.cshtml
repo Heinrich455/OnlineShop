@@ -1,0 +1,186 @@
+﻿@{
+    ViewData["Title"] = "Админ панель";
+}
+
+@model List<RoleViewModel>
+
+<div class="row mt-3">
+    <div class="col-3 mb-3 min">
+        <div class="container-fluid h-100 d-flex flex-column">
+            <ul class="sidebar-nav">
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowOrders">Заказы </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowUsers">Пользователи </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowRoles">Роли </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowProducts">Товары </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-9 mb-3">
+        <div class="text-center text-uppercase text-dark mb-5">
+            <h1 class="row-title">Роли</h1>
+        </div>
+
+        <div class="d-flex mb-3">
+            <a class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#createRoleModal">Добавить новую роль</a>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-info text-center fs-5">
+                <strong>Ролей нет.</strong> <!-- Вообще, чисто в теории такое невозможно xD -->
+            </div>
+        }
+        else
+        {
+            <table class="table table-striped text-center fs-5">
+                <thead class="table-primary">
+                    <tr>
+                        <th></th>
+                        <th>Наименование роли</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                @{
+                    int number = 1;
+                }
+
+                @foreach (var role in Model)
+                {
+                    <tr data-role-id="@role.Id">
+                        <td><strong>№@number</strong></td>
+                        <td><strong>@role.Name</strong></td>
+                        <td> <button type="button" class="btn btn-outline-danger delete-role-btn" data-role-id="@role.Id" data-role-name="@role.Name"> Удалить </button> </td>
+                    </tr>
+                    number++;
+                }
+            </table>
+            <h4>Общее количество ролей: @Model.Count</h4>
+        }
+    </div>
+</div>
+
+<partial name="Partials/Role/CreateRoleModal" />
+<partial name="Partials/Role/DeleteRoleModal" />
+
+@section Scripts {
+    <script>
+        // === УДАЛЕНИЕ РОЛИ (на чистом JS) ===
+        document.querySelectorAll('.delete-role-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                const roleId = this.getAttribute('data-role-id');
+                const roleName = this.getAttribute('data-role-name');
+
+                document.getElementById('roleIdToDelete').value = roleId;
+                document.getElementById('roleNameToDelete').textContent = roleName;
+
+                // Открыть модалку через Bootstrap JS
+                const modal = new bootstrap.Modal(document.getElementById('deleteRoleModal'));
+                modal.show();
+            });
+        });
+
+        document.getElementById('confirmDeleteBtn')?.addEventListener('click', async function () {
+            const roleId = document.getElementById('roleIdToDelete').value;
+            const url = '@Url.Action("ClearByIdAsync", "RoleViewModel")';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({ roleId: roleId })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('deleteRoleModal'));
+                    modal.hide();
+
+                    // Удалить строку из таблицы
+                    const row = document.querySelector(`tr[data-role-id="${roleId}"]`);
+                    if (row) {
+                        row.style.opacity = '0';
+                        setTimeout(() => {
+                            row.remove();
+                            updateRolesCount();
+                        }, 300);
+                    }
+                }
+                else {
+                    document.querySelector('.ajax-delete-error').textContent = result.error || 'Неизвестная ошибка при удалении.';
+                }
+            } catch (error) {
+                document.querySelector('.ajax-delete-error').textContent = 'Ошибка при удалении роли.';
+            }
+        });
+
+        // === СОЗДАНИЕ РОЛИ ===
+        document.getElementById('createRoleForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const form = this;
+            const url = form.action;
+            const formData = new FormData(form);
+            document.querySelector('.ajax-errors').innerHTML = '';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                // Проверяем, успешен ли HTTP-статус
+                if (!response.ok) {
+                    throw new Error('Сетевая ошибка: ' + response.status);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('createRoleModal')).hide();
+                    location.reload();
+                } else {
+                    let errorHtml = '';
+                    for (const [field, message] of Object.entries(result.errors || {})) {
+                        errorHtml += `<div class="text-danger">${message}</div>`;
+                    }
+                    document.querySelector('.ajax-errors').innerHTML = errorHtml || '<div class="text-danger">Неизвестная ошибка.</div>';
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                document.querySelector('.ajax-errors').innerHTML = '<div class="text-danger">Ошибка подключения к серверу.</div>';
+            }
+        });
+
+        // === ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ===
+        function updateRolesCount() {
+            const count = document.querySelectorAll('tr[data-role-id]').length;
+            const counter = document.querySelector('h4');
+            if (counter) {
+                counter.textContent = 'Общее количество ролей: ' + count;
+            }
+        }
+
+        function updateRolesCount() {
+            const rows = document.querySelectorAll('tr[data-role-id]');
+            const counter = document.querySelector('h4');
+            if (counter) {
+                counter.textContent = 'Общее количество ролей: ' + rows.length;
+            }
+            rows.forEach((row, index) => {
+                const numberCell = row.querySelector('td:first-child');
+                if (numberCell) {
+                    numberCell.innerHTML = `<strong>№${index + 1}</strong>`;
+                }
+            });
+        }
+    </script>
+}

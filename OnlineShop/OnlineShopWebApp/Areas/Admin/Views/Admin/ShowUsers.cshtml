@@ -1,0 +1,413 @@
+﻿@{
+    ViewData["Title"] = "Админ панель";
+}
+
+@model List<UserViewModel>
+
+<div class="row mt-3">
+    <div class="col-3 mb-3 min">
+        <div class="container-fluid h-100 d-flex flex-column">
+            <ul class="sidebar-nav">
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowOrders">Заказы </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowUsers">Пользователи </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowRoles">Роли </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowProducts">Товары </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-9 mb-3">
+        <div class="text-center text-uppercase text-dark mb-5">
+            <h1 class="row-title">Пользователи</h1>
+        </div>
+
+        <div class="d-flex mb-3">
+            <a class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#createUserModal">Добавить нового пользователя</a>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-info text-center fs-5">
+                <strong>Пользователей пока нет.</strong>
+            </div>
+        }
+        else
+        {
+            <table class="table table-striped text-center fs-5">
+                <thead class="table-primary">
+                    <tr>
+                        <th></th>
+                        <th>Логин</th>
+                        <th>Имя</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                @{
+                    int number = 1;
+                }
+
+                @foreach (var userModel in Model)
+                {
+                    <tr data-role-id="@userModel.User.Id" data-user-number="@number">
+                        <td><strong>№@number</strong></td>
+                        <td>@userModel.User.Email</td>
+                        <td>@(string.IsNullOrWhiteSpace(@userModel.User.Name) ? "Не указано" : @userModel.User.Name) </td>
+                        <td><a class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#infoUserModal-@userModel.User.Id">Подробнее</a></td>
+                    </tr>
+                    number++;
+                }
+            </table>
+            <h4>Общее количество пользователей: @Model.Count</h4>
+        }
+    </div>
+</div>
+
+@foreach (var userModel in Model)
+{
+    <partial name="Partials/User/InfoUserModal" model="userModel" />
+}
+<partial name="Partials/User/CreateUserModal" />
+
+@section Scripts {
+    <script>
+        // Глобальные переменные для восстановления infoUserModal
+        window.tempUserIdForModal = null; // текущий userId
+        window.actionSuccess = false;     // был ли успех
+
+       // Список ID модалок, после которых нужно возвращаться в infoUserModal
+        const modalIdsToRestore = [
+            'deleteUserModal',
+            'editRoleUserModal',
+            // динамические ID обработаем отдельно
+        ];
+
+        modalIdsToRestore.forEach(id => {
+            const modalEl = document.getElementById(id);
+            if (modalEl) {
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    restoreInfoUserModalIfNeeded();
+                });
+            }
+        });
+
+        // Для динамических модалок (информация, пароль) — обработаем через делегирование
+        document.addEventListener('hidden.bs.modal', function (e) {
+            const modalId = e.target.id;
+            if (modalId.startsWith('editInformationUserModal-') ||
+                modalId.startsWith('editPasswordUserModal-')) {
+                restoreInfoUserModalIfNeeded();
+            }
+        });
+
+        function restoreInfoUserModalIfNeeded() {
+            if (!window.actionSuccess && window.tempUserIdForModal) {
+                const el = document.getElementById('infoUserModal-' + window.tempUserIdForModal);
+                if (el) {
+                    bootstrap.Modal.getOrCreateInstance(el).show();
+                }
+            } 
+            window.tempUserIdForModal = null;
+            window.actionSuccess = false;
+        } 
+        // хз почему все тусклое
+        // Обновляем заголовок модалки "подробнее" при открытии
+        document.querySelectorAll('.modal').forEach(modalEl => {
+            modalEl.addEventListener('show.bs.modal', function (e) {
+                const modalId = this.id;
+                if (modalId.startsWith('infoUserModal-')) {
+                    const userId = modalId.replace('infoUserModal-', ''); 
+                    const row = document.querySelector(`tr[data-role-id="${userId}"]`);
+                    if (row) {
+                        const userNumber = row.getAttribute('data-user-number');
+                        const titleEl = this.querySelector('.modal-title');
+                        if (titleEl && userNumber) { 
+                            titleEl.textContent = `Данные пользователя №${userNumber}`;
+                        }
+                    }
+                }
+            });
+        });
+        document.getElementById('createUserForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const errorContainer = document.querySelector('.ajax-errors');
+            errorContainer.innerHTML = '';
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) { 
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('createUserModal'));
+                    modal?.hide(); 
+                    location.reload();
+                } else { 
+                    let html = '';
+                    if (result.errors) {
+                        // Глобальные ошибки 
+                        if (result.errors[''] && result.errors[''].length) {
+                            result.errors[''].forEach(msg => html += `<div class="text-danger">${msg}</div>`);
+                        }
+                        // Ошибки по полям
+                        Object.keys(result.errors).forEach(key => {
+                            if (key !== '') {
+                                result.errors[key].forEach(msg => html += `<div class="text-danger">${msg}</div>`);
+                            }
+                        });
+                    }
+                    errorContainer.innerHTML = html || '<div class="text-danger">Ошибка при создании пользователя.</div>';
+                }
+            } catch (err) {
+                errorContainer.innerHTML = '<div class="text-danger">Не удалось подключиться к серверу.</div>';
+                console.error(err);
+            }
+        });
+            function showDeleteUserModal(userId, userName) {
+            const infoModal = bootstrap.Modal.getInstance(document.getElementById('infoUserModal-' + userId));
+            infoModal?.hide();
+            window.tempUserIdForModal = userId;  
+
+            document.getElementById('userIdToDelete').value = userId;
+            document.getElementById('userNameToDelete').textContent = userName;
+
+            new bootstrap.Modal(document.getElementById('deleteUserModal')).show();
+        }
+
+        // Обработчик кнопки "Удалить"
+        document.getElementById('confirmDeleteUserBtn')?.addEventListener('click', async function () {
+            const userId = document.getElementById('userIdToDelete').value;
+            const errorContainer = document.querySelector('.ajax-delete-error');
+            errorContainer.innerHTML = '';
+
+            if (!userId) {
+                errorContainer.innerHTML = '<div class="text-danger">ID пользователя не указан.</div>';
+                return;
+            }
+
+            try { 
+                const response = await fetch('/Admin/User/DeleteUserById', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded', 
+                    },
+                    body: `userId=${encodeURIComponent(userId)}`
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    window.actionSuccess = true;
+                    bootstrap.Modal.getInstance(document.getElementById('deleteUserModal')).hide();
+                    location.reload();  
+                } else {
+                    errorContainer.innerHTML = `<div class="text-danger">${result.message || 'Ошибка при удалении.'}</div>`;
+                }
+            } catch (err) {
+                console.error('Ошибка:', err);
+                errorContainer.innerHTML = '<div class="text-danger">Не удалось подключиться к серверу.</div>';
+            }
+        });
+
+                    // === Открытие модалки смены роли ===
+        function showEditRoleUserModal(userId, currentRoleId) {
+            const infoModal = bootstrap.Modal.getInstance(document.getElementById('infoUserModal-' + userId));
+            infoModal?.hide();
+            window.tempUserIdForModal = userId;  
+
+            document.getElementById('editUserId').value = userId;
+            const select = document.getElementById('newRoleId');
+            select.innerHTML = '';
+
+            const roles = JSON.parse(document.getElementById('roles-data').textContent);
+            roles.forEach(role => {
+                const option = document.createElement('option');
+                option.value = role.id;
+                option.textContent = role.name;
+                if (role.id === currentRoleId) option.selected = true;
+                select.appendChild(option);
+            });
+
+            new bootstrap.Modal(document.getElementById('editRoleUserModal')).show();
+        }
+        // === Подтверждение смены роли ===
+        document.getElementById('confirmEditRoleBtn')?.addEventListener('click', async function () {
+            const userId = document.getElementById('editUserId').value;
+            const roleId = document.getElementById('newRoleId').value;
+            const errorContainer = document.querySelector('.ajax-role-error');
+            errorContainer.innerHTML = '';
+
+            if (!userId || !roleId) {
+                errorContainer.innerHTML = '<div class="text-danger">Выберите роль.</div>';
+                return;
+            }
+
+            try {
+            const response = await fetch('/Admin/User/ChangeUserRole', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `userId=${encodeURIComponent(userId)}&roleId=${encodeURIComponent(roleId)}`
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                window.actionSuccess = true;
+                bootstrap.Modal.getInstance(document.getElementById('editRoleUserModal')).hide();
+                location.reload();
+            } else {
+                errorContainer.innerHTML = `<div class="text-danger">${result.message || 'Ошибка'}</div>`;
+            }
+        } catch (err) {
+            errorContainer.innerHTML = '<div class="text-danger">Ошибка подключения.</div>';
+            console.error(err);
+        }
+        });
+                    // === Открытие модалки редактирования информации ===
+            function showEditUserModal(userId) {
+            bootstrap.Modal.getInstance(document.getElementById('infoUserModal-' + userId))?.hide();
+            window.tempUserIdForModal = userId;
+            const modal = document.getElementById('editInformationUserModal-' + userId);
+            const errorContainer = modal.querySelector('.ajax-edit-info-errors');
+            if (errorContainer) errorContainer.innerHTML = '';
+
+            new bootstrap.Modal(modal).show();
+        }
+
+                    // === Обработка отправки формы редактирования ===
+        document.querySelectorAll('[id^="editInformationForm-"]').forEach(form => {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const userId = this.id.replace('editInformationForm-', '');
+                const errorContainers = this.querySelectorAll('.field-error');
+                const globalErrorContainer = this.querySelector('.ajax-edit-info-errors');
+
+                // Очистка старых ошибок
+                errorContainers.forEach(el => el.textContent = '');
+                if (globalErrorContainer) globalErrorContainer.innerHTML = '';
+
+                const formData = new FormData(this);
+
+                try {
+                    const response = await fetch('/Admin/User/EditInformation', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        window.actionSuccess = true;
+                        bootstrap.Modal.getInstance(document.getElementById('editInformationUserModal-' + userId))?.hide();
+                        location.reload();
+                    } else {
+                        // Глобальные ошибки (ключ "")
+                        if (result.errors?.['']?.length) {
+                            if (globalErrorContainer) {
+                                globalErrorContainer.innerHTML = result.errors[''].map(msg => `<div>${msg}</div>`).join('');
+                            }
+                        }
+
+                        // Ошибки по полям
+                        if (result.errors) {
+                            Object.keys(result.errors).forEach(fieldName => {
+                                if (fieldName === '') return; // глобальные уже обработаны
+
+                                const fieldErrorContainer = this.querySelector(`.field-error[data-field="${fieldName}"]`);
+                                if (fieldErrorContainer) {
+                                    fieldErrorContainer.textContent = result.errors[fieldName][0];  
+                                }
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                    if (globalErrorContainer) {
+                        globalErrorContainer.innerHTML = '<div>Не удалось подключиться к серверу.</div>';
+                    }
+                }
+            });
+        });
+                    // === Открытие модалки смены пароля ===
+            function showEditPasswordModal(userId) {
+            const infoModal = bootstrap.Modal.getInstance(document.getElementById('infoUserModal-' + userId));
+            infoModal?.hide();
+            window.tempUserIdForModal = userId;
+
+            const modal = document.getElementById('editPasswordUserModal-' + userId);
+            const errorContainer = modal.querySelector('.ajax-edit-password-errors');
+            if (errorContainer) errorContainer.innerHTML = '';
+
+            new bootstrap.Modal(modal).show();
+        }
+
+        // === Обработка отправки формы смены пароля ===
+        document.querySelectorAll('[id^="editPasswordForm-"]').forEach(form => {
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const userId = this.id.replace('editPasswordForm-', '');
+                const errorContainers = this.querySelectorAll('.field-error');
+                const globalErrorContainer = this.querySelector('.ajax-edit-password-errors');
+
+                // Очистка ошибок
+                errorContainers.forEach(el => el.textContent = '');
+                if (globalErrorContainer) globalErrorContainer.innerHTML = '';
+
+                const formData = new FormData(this);
+
+                try {
+                    const response = await fetch('/Admin/User/EditPassword', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        window.actionSuccess = true;
+                        bootstrap.Modal.getInstance(document.getElementById('editPasswordUserModal-' + userId))?.hide();
+                        location.reload();
+                    } else {
+                        // Глобальные ошибки
+                        if (result.errors?.['']?.length) {
+                            if (globalErrorContainer) {
+                                globalErrorContainer.innerHTML = result.errors[''].map(msg => `<div>${msg}</div>`).join('');
+                            }
+                        }
+
+                        // Ошибки по полям
+                        if (result.errors) {
+                            Object.keys(result.errors).forEach(fieldName => {
+                                if (fieldName === '') return;
+                                const fieldErrorContainer = this.querySelector(`.field-error[data-field="${fieldName}"]`);
+                                if (fieldErrorContainer) {
+                                    fieldErrorContainer.textContent = result.errors[fieldName][0];
+                                }
+                            });
+                        }
+                    }
+                } catch (err) {
+                    console.error(err);
+                    if (globalErrorContainer) {
+                        globalErrorContainer.innerHTML = '<div>Не удалось подключиться к серверу.</div>';
+                    }
+                }
+            });
+        });
+    </script>
+    <script type="application/json" id="roles-data">
+        @Html.Raw(Json.Serialize(Model.Any() ? Model.First().Roles : new List<RoleViewModel>()))
+    </script>
+}

@@ -1,0 +1,187 @@
+﻿@{
+    ViewData["Title"] = "Админ панель";
+}
+
+@model List<OrderViewModel>
+
+<div class="row mt-3">
+    <div class="col-3 mb-3 min">
+        <div class="container-fluid h-100 d-flex flex-column">
+            <ul class="sidebar-nav">
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowOrders">Заказы </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowUsers">Пользователи </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowRoles">Роли </a>
+                </li>
+                <li class="nav-link">
+                    <a class="btn btn-block btn-lg" asp-controller="Admin" asp-action="ShowProducts">Товары </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-9 mb-3">
+        <div class="text-center text-uppercase text-dark mb-5">
+            <h1 class="row-title">Заказы</h1>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="alert alert-info text-center fs-5">
+                <strong>Заказов пока нет.</strong>
+            </div>
+        }
+        else
+        {
+            <table class="table table-striped text-center fs-5">
+                <thead class="table-primary">
+                    <tr>
+                        <th></th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th>Пользователь</th>
+                        <th>Дата</th>
+                        <th>Время</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                @{
+                    int number = 1;
+                }
+
+                @foreach (var order in Model)
+                {
+                    <tr data-order-id="@order.Id">
+                        <td><strong>№@number</strong></td>
+                        <td>@order.TotalPrice.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</td>
+                        <td class="order-status-cell" data-order-id="@order.Id"> @order.Status.GetDisplayName() </td>
+                        <td>@order.UserLogin</td>
+                        <td>@order.DateTime.ToString("dd.MM.yyyy")</td>
+                        <td>@order.DateTime.ToString("HH:mm")</td>
+                        <td><a class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#infoOrderModal-@order.Id">Подробнее</a></td>
+                    </tr>
+                    number++;
+                }
+            </table>
+            <h4>Общее количество заказов: @Model.Count</h4>
+        }
+    </div>
+</div>
+
+@foreach (var order in Model)
+{
+    <partial name="Partials/Order/InfoOrderModal" model="order" />
+}
+
+@section Scripts {
+    <script>
+        // Хранилище для "последней активной кнопки-триггера"
+        let lastTriggerButton = null;
+
+        // Когда модальное окно открывается — запоминаем кнопку, которая его открыла
+        document.addEventListener('click', function (e) {
+            const trigger = e.target.closest('[data-bs-target^="#infoOrderModal"]');
+            if (trigger) {
+                lastTriggerButton = trigger;
+            }
+        });
+
+        // Когда модальное окно полностью закрывается — возвращаем фокус
+        document.addEventListener('hidden.bs.modal', function (e) {
+            if (e.target.matches('[id^="infoOrderModal"]') && lastTriggerButton) {
+                lastTriggerButton.focus();
+                lastTriggerButton = null; // сброс
+            }
+        });
+
+        // --- Ваш существующий код обработки статуса ---
+        const statusClassMap = {
+            '1': 'btn-warning',
+            '2': 'btn-info',
+            '3': 'btn-primary',
+            '4': 'btn-success',
+            '5': 'btn-danger'
+        };
+
+        document.addEventListener('click', async function (e) {
+            const orderId = e.target.closest('[data-order-id]')?.dataset.orderId;
+
+            if (e.target.classList.contains('change-status-item')) {
+                e.preventDefault();
+                const newStatus = e.target.dataset.newStatus;
+                const statusText = e.target.textContent.trim();
+                const statusButton = document.getElementById(`statusButton-${orderId}`);
+                if (statusButton) {
+                    statusButton.dataset.selectedStatus = newStatus;
+                    statusButton.textContent = statusText;
+                    const newClass = statusClassMap[newStatus] || 'btn-secondary';
+                    statusButton.className = 'btn ' + newClass + ' dropdown-toggle btn-sm';
+                }
+                return;
+            }
+
+            if (e.target.classList.contains('update-status-btn')) {
+                e.preventDefault();
+                const statusButton = document.getElementById(`statusButton-${orderId}`);
+                const selectedStatus = statusButton?.dataset.selectedStatus;
+
+                if (!selectedStatus) {
+                    alert('Пожалуйста, выберите статус.');
+                    return;
+                }
+
+                try {
+                    const url = '@Url.Action("ChangeStatusOrder", "Admin")';
+
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: new URLSearchParams({ orderId, newStatus: selectedStatus })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        // Обновляем кнопку в модалке
+                        if (statusButton) {
+                            statusButton.textContent = data.newStatusName;
+                            statusButton.className = 'btn ' + data.newStatusClass + ' dropdown-toggle btn-sm';
+                            statusButton.dataset.selectedStatus = data.newStatusValue;
+                        }
+
+                        // Обновляем статус в таблице
+                        const tableCell = document.querySelector(`.order-status-cell[data-order-id="${orderId}"]`);
+                        if (tableCell) {
+                            tableCell.textContent = data.newStatusName;
+                        }
+
+                        // Закрываем модалку — фокус будет возвращён через hidden.bs.modal
+                        const modal = bootstrap.Modal.getInstance(document.getElementById(`infoOrderModal-${orderId}`));
+                        modal?.hide();
+                    }
+
+                    else {
+
+                        if (data.error === "OrderNotFound") {
+                            alert("Заказ не найден. Возможно, он был удалён.");}
+
+                        else {
+                            alert("Произошла неизвестная ошибка.");
+                        }
+
+                    return;
+                    }
+
+                }
+                catch (err) {
+                    console.error(err);
+                    alert('Ошибка при обновлении статуса.');
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Описание книги";
+}
+@model BookForDisplayViewModel
+
+<div class="container my-3">
+    <div class="row">
+        <div class="col-md-4">
+            <img class="img-fluid w-100 rounded" src=@Model.PhotoPath>
+        </div>
+        <div class="col-md-8 pl-4"> 
+            <p><strong>Название:</strong> @Model.Name</p>
+            <p><strong>Автор:</strong> @Model.Author</p>
+            <p><strong>Количество страниц:</strong> @Model.NumberOfPages</p> 
+            <p><strong>Жанр:</strong> @Model.Genre.GetDisplayName()</p>
+            <p><strong>Переплет:</strong> @Model.Cover.GetDisplayName()</p>
+            <p><strong>Стоимость:</strong> @Model.Cost.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</p>
+            <p><strong>Описание:</strong></p>
+            <p>@Model.Description</p>
+            <a class="btn btn-warning" asp-controller="Favourites" asp-action="Add" asp-route-bookId="@Model.Id">Добавить в избранное</a>
+            <a class="btn btn-success" asp-controller="Basket" asp-action="AddBook" asp-route-bookId="@Model.Id">Добавить в корзину</a>
+            <a class="btn btn-info" asp-controller="Comparison" asp-action="Add" asp-route-bookId="@Model.Id">Добавить в сравнение</a>
+            <br />
+            <br />
+            <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Index">Продолжить покупки</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,97 @@
+﻿@model OrderViewModel
+
+<div class="modal fade fs-5" id="infoOrderModal-@Model.Id" tabindex="-1"
+     aria-labelledby="infoOrderModalLabel-@Model.Id" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="infoOrderModalLabel-@Model.Id">Детали заказа №@Model.Id</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <div class="row mb-4">
+                    <div class="col-md-6">
+
+                        <h4 class="mb-3 pb-2 border-bottom border-2 fs-4 fw-bold text-primary">Данные пользователя</h4>
+                        <ul class="list-unstyled">
+                            <li><strong>Id Пользователя:</strong> @Model.UserId</li>
+                            <li><strong>Логин:</strong> @Model.UserLogin</li>
+                            <li><strong>Имя:</strong> @Model.UserName</li>
+                            <li><strong>Телефон:</strong> @Model.Phone</li>
+                            <li><strong>Адрес:</strong> @Model.Address</li>
+                        </ul>
+
+                        <h4 class="mb-3 pb-2 border-bottom border-top border-2 fs-4 fw-bold text-primary">Заказ</h4>
+                        <ul class="list-unstyled">
+                            <li><strong>Стоимость:</strong> @Model.TotalPrice.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</li>
+                            <li><strong>Количество позиций:</strong> @Model.OrderItemViewModels.Count</li>
+                            <li><strong>Количество товаров:</strong> @Model.TotalQuantity</li>
+                            <li>
+                                <strong>Статус заказа:</strong>
+                                <div class="dropdown d-inline-block">
+                                    <button id="statusButton-@Model.Id"
+                                            class="btn @(StatusButtonClass.GetStatusButtonClass(Model.Status)) dropdown-toggle btn-sm"
+                                            type="button"
+                                            data-order-id="@Model.Id"
+                                            data-bs-toggle="dropdown">
+                                        @Model.Status.GetDisplayName()
+                                    </button>
+
+                                    <ul class="dropdown-menu">
+                                        @foreach (Status status in Enum.GetValues<Status>())
+                                        {
+                                            if (status == Status.unknown) continue;
+                                            <li>
+                                                <a class="dropdown-item change-status-item"
+                                                   href="#"
+                                                   data-order-id="@Model.Id"
+                                                   data-new-status="@((int)status)">
+                                                    @status.GetDisplayName()
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </li>
+                            <li><strong>Время создания:</strong> @Model.DateTime.ToString("dd.MM.yyyy HH:mm.ss")</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="mb-3 pb-2 border-bottom border-top border-2 fs-4 fw-bold text-primary">Состав заказа</h4>
+
+                        <table class="table table-bordered">
+
+                            <tr class="table-info">
+                                <th>№</th>
+                                <th>Название позиции</th>
+                                <th>Цена одной позиции</th>
+                                <th>Количество товаров</th>
+                                <th>Стоимость позиции</th>
+                            </tr>
+
+                            @{
+                                int number = 1;
+                            }
+
+                            @foreach (var orderItemViewModel in Model.OrderItemViewModels)
+                            {
+                                <tr>
+                                    <td>@number</td>
+                                    <td>@orderItemViewModel.BookName</td>
+                                    <td>@orderItemViewModel.Price.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</td>
+                                    <td>@orderItemViewModel.Quantity</td>
+                                    <td>@orderItemViewModel.PriceForTheEntireQuantity.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</td>
+                                </tr>
+                                number++;
+                            }
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-outline-primary update-status-btn" data-order-id="@Model.Id">Обновить статус</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

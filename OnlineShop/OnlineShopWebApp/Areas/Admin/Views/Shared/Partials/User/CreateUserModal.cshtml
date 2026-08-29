@@ -1,0 +1,37 @@
+﻿<div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="createUserForm" method="post" asp-area="Admin" asp-controller="User" asp-action="Create" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createUserModalLabel">Добавление пользователя</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Контейнер для ошибок -->
+                    <div class="ajax-errors mb-3"></div>
+
+                    <div class="mb-3">
+                        <label for="Login" class="form-label"><strong>Логин:</strong></label>
+                        <input name="Login" type="email" id="Login" class="form-control" placeholder="Введите логин" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Password" class="form-label"><strong>Пароль:</strong></label>
+                        <input name="Password" type="password" id="Password" class="form-control" placeholder="Введите пароль" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ConfirmPassword" class="form-label"><strong>Подтвердление пароля:</strong></label>
+                        <input name="ConfirmPassword" type="password" id="ConfirmPassword" class="form-control" placeholder="Повторите пароль" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Создать пользователя</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

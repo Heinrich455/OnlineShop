@@ -1,0 +1,81 @@
+﻿@model BookForDisplayViewModel
+
+<div class="modal fade" id="changeProductModal-@Model.Id" tabindex="-1"
+     aria-labelledby="changeProductModalLabel-@Model.Id" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="editProductForm-@Model.Id" method="post" asp-area="Admin" asp-controller="Product" asp-action="ChangeBook" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="changeProductModalLabel-@Model.Id">Изменение продукта "@Model.Name"</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Контейнер для ошибок -->
+                    <div class="ajax-errors mb-3"></div>
+
+                    <input type="hidden" name="Id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="customer-name-@Model.Id" class="form-label"><strong>Название:</strong></label>
+                        <input type="text" class="form-control" name="Name" id="customer-name-@Model.Id" value="@Model.Name" placeholder="@Model.Name" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="customer-author-@Model.Id" class="form-label"><strong>Автор:</strong></label>
+                        <input type="text" class="form-control" name="Author" id="customer-author-@Model.Id" value="@Model.Author" placeholder="@Model.Author" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="customer-numberOfPages-@Model.Id" class="form-label"><strong>Количество страниц:</strong></label>
+                        <input type="number" class="form-control" name="NumberOfPages" id="customer-numberOfPages-@Model.Id" value="@Model.NumberOfPages" placeholder="@Model.NumberOfPages" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="customer-cost-@Model.Id" class="form-label"><strong>Стоимость:</strong></label>
+                        <input type="number" step="any" class="form-control" name="Cost" id="customer-cost-@Model.Id" value="@Model.Cost" placeholder="@Model.Cost" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="cover-type-@Model.Id" class="form-label"><strong>Тип обложки:</strong></label>
+                        <select class="form-select" name="Cover" id="cover-type-@Model.Id">
+                            <option value="" disabled selected>@Model.Cover.GetDisplayName()</option>
+
+                            @foreach (var option in Html.GetEnumSelectList<CoverType>())
+                            {
+                                <option value="@option.Value" selected="@(Model.Cover.ToString() == option.Value)">
+                                    @option.Text
+                                </option>
+                            }
+                        </select>
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="genre-type-@Model.Id" class="form-label"><strong>Жанр:</strong></label>
+                        <select class="form-select" name="Genre" id="genre-type-@Model.Id">
+                            <option value="" disabled selected>@Model.Genre.GetDisplayName()</option>
+                            @foreach (var option in Html.GetEnumSelectList<Genres>())
+                            {
+                                <option value="@option.Value" selected="@(Model.Genre.ToString() == option.Value)">
+                                    @option.Text
+                                </option>
+                            }
+                        </select>
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="customer-description-@Model.Id" class="form-label"><strong>Описание:</strong></label>
+                        <textarea rows="5" class="form-control w-100" name="Description" id="customer-description-@Model.Id" placeholder="Введите новое описание">@Model.Description</textarea>
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

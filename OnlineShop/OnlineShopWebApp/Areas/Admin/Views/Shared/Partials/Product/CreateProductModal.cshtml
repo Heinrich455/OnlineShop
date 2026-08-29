@@ -1,0 +1,62 @@
+﻿@model BookViewModel
+
+<div class="modal fade" id="createProductModal" tabindex="-1" aria-labelledby="createProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="createProductForm" method="post" form asp-area="Admin" asp-controller="Product" asp-action="CreateBook" novalidate>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createProductModalLabel">Добавление продукта</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Контейнер для ошибок -->
+                    <div class="ajax-errors mb-3"></div>
+
+                    <div class="mb-3">
+                        <label for="Name" class="form-label"><strong>Название:</strong></label>
+                        <input name="Name" type="text" id="Name" class="form-control" placeholder="Введите название" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Author" class="form-label"><strong>Автор:</strong></label>
+                        <input name="Author" type="text" id="Author" class="form-control" placeholder="Введите имя автора" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="NumberOfPages" class="form-label"><strong>Количество страниц:</strong></label>
+                        <input name="NumberOfPages" type="number" id="NumberOfPages" class="form-control" placeholder="Введите количество страниц" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Cost" class="form-label"><strong>Стоимость:</strong></label>
+                        <input name="Cost" type="number" id="Cost" class="form-control" step="any" placeholder="Введите стоимость" />
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Cover" class="form-label"><strong>Тип обложки:</strong></label>
+                        <select name="Cover" id="Cover" asp-items="Html.GetEnumSelectList<CoverType>()" class="form-select">
+                            <option value="@((int)CoverType.unknown)" disabled selected>@CoverType.unknown.GetDisplayName()</option>
+                        </select>
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Genre" class="form-label"><strong>Жанр:</strong></label>
+                        <select name="Genre" id="Genre" asp-items="Html.GetEnumSelectList<Genres>()" class="form-select">
+                            <option value="@((int)Genres.unknown)" disabled selected>@Genres.unknown.GetDisplayName()</option>
+                        </select>
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Description" class="form-label"><strong>Описание:</strong></label>
+                        <textarea name="Description" type="text" id="Description" class="form-control" rows="5" placeholder="Введите описание"></textarea>
+                        <div class="field-validation-error text-danger"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать продукт</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

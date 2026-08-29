@@ -1,0 +1,75 @@
+﻿@{
+    ViewData["Title"] = "Корзина";
+}
+
+@model BasketViewModel
+
+<style>
+    table {
+        width: 80%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 20px;
+        text-align: center;
+        font-size: 1.2rem;
+    }
+
+    th {
+        background-color: #f2f2f2;
+    }
+</style>
+
+<body>
+    <table>
+        <tr>
+            <th>№</th>
+            <th>Название позиции</th>
+            <th>Цена одной позиции</th>
+            <th>Количество товара</th>
+            <th>Стоимость позиции</th>
+        </tr>
+        @{
+            int number = 1;
+        }
+        @foreach (var positionInBasket in Model.PositionsInBasket)
+        {
+            <tr>
+                <td>@number</td>
+                <td>@positionInBasket.Book.Name</td>
+                <td>@positionInBasket.ToPositionInBasketViewModel().Price.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</td>
+                <td>
+                    <a class="btn btn-danger" asp-controller="Basket" asp-action="RemoveBook" asp-route-bookId="@positionInBasket.Book.Id">-</a>
+                    @positionInBasket.Quantity
+                    <a class="btn btn-success" asp-controller="Basket" asp-action="AddBook" asp-route-bookId="@positionInBasket.Book.Id">+</a>
+                </td>
+                <td>@positionInBasket.ToPositionInBasketViewModel().PriceForTheEntireQuantity.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</td>
+            </tr>
+            number++;
+        }
+    </table>
+    <h2>Общая стоимость: @Model.TotalPrice.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</h2>
+    <br />
+    <a class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#orderModal">Оформить заказ</a>
+    <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Index">Продолжить покупки</a>
+    <br />
+    <br />
+    <br />
+    <a class="btn btn-danger" asp-controller="Basket" asp-action="ClearBasket" asp-route-basketId="@Model.Id">Очистить корзину</a>
+</body>
+
+<!-- Модальное окно -->
+<div class="modal fade" id="orderModal" tabindex="-1" aria-labelledby="orderModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="orderModalLabel">Оформление заказа</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                @await Component.InvokeAsync("Order", new { basketId = Model.Id })
+            </div>
+        </div>
+    </div>
+</div>

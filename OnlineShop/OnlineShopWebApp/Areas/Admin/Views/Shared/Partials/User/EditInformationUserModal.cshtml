@@ -1,0 +1,41 @@
+﻿@model UserViewModel
+
+<div class="modal fade" id="editInformationUserModal-@Model.User.Id" tabindex="-1"
+     aria-labelledby="editInformationUserModalLabel-@Model.User.Id" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editInformationUserModalLabel-@Model.User.Id">Редактировать данные пользователя</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editInformationForm-@Model.User.Id">
+                <input type="hidden" name="User.Id" value="@Model.User.Id" />
+                <input type="hidden" name="User.Login" value="@Model.User.Email" /> 
+                <input type="hidden" name="User.DateOfRegistration" value="@Model.User.DateOfRegistration.ToString("o")"  />
+
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="Name-@Model.User.Id" class="form-label">Имя</label>
+                        <input type="text" class="form-control" id="Name-@Model.User.Id" name="Name" value="@Model.Name" placeholder="@(string.IsNullOrWhiteSpace(Model.Name) ? "Не указано (оставить пустым, чтобы не менять)" : Model.Name + " (оставить пустым, чтобы не менять)")" />
+                        <div class="invalid-feedback d-block text-danger field-error" data-field="Name"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="Phone-@Model.User.Id" class="form-label">Телефон</label>
+                        <input name="Phone" class="form-control" id="Phone-@Model.User.Id" value="@Model.User.PhoneNumber" placeholder="@(string.IsNullOrWhiteSpace(Model.Phone) ? "Не указан (оставить пустым, чтобы не менять)" : Model.Phone + " (оставить пустым, чтобы не менять)")" />
+                        <div class="invalid-feedback d-block text-danger field-error" data-field="Phone"></div> 
+                    </div>
+                    <div class="mb-3">
+                        <label for="Address-@Model.User.Id" class="form-label">Адрес</label>
+                        <textarea class="form-control" id="Address-@Model.User.Id" name="Address" placeholder="@(string.IsNullOrWhiteSpace(Model.Address) ? "Не указан (оставить пустым, чтобы не менять)" : Model.Address + " (оставить пустым, чтобы не менять)")" rows="3">@Model.Address</textarea>
+                        <div class="invalid-feedback d-block text-danger field-error" data-field="Address"></div>
+                    </div> 
+                    <div class="ajax-edit-info-errors text-danger mb-2"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

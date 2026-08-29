@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Каталог книг";
+}
+@model IEnumerable<BookForDisplayViewModel>
+
+<form asp-controller="Home" asp-action="Index">
+    <p>
+        <label>Название книги: <input type="text" name="SearchString" /></label>
+        <input type="submit" value="Найти" />
+    </p>
+</form>
+
+@if ((bool?)@ViewBag.haveAnyBooks ?? true)
+{
+    <div class="row">
+        @foreach (var book in Model)
+        {
+            <div class="col-3 mb-3">
+                <div class="card shadow">
+                    <img class="card-img-top" src=@book.PhotoPath>
+                    <div class="card-body text-center">
+                        <a class="text-success" asp-controller="Product" asp-action="ShowProduct" asp-route-id="@book.Id"> <h5>@book.Name</h5> </a>
+                        <h2 class="text-danger">@book.Cost.ToString("c", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"))</h2>
+                        <a class="btn btn-success my-1" asp-controller="Basket" asp-action="AddBook" asp-route-bookId="@book.Id">Добавить в корзину</a>
+                        <a class="btn btn-warning my-1" asp-controller="Favourites" asp-action="Add" asp-route-bookId="@book.Id">Добавить в избранное</a>
+                        <a class="btn btn-info my-1" asp-controller="Comparison" asp-action="Add" asp-route-bookId="@book.Id">Добавить в сравнение</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+else
+{
+    <div class="text-xxl-start">
+        <h2 class="row-title">Ничего не найдено</h2>
+    </div>
+
+    <div class="text-xxl-start m-4">
+        <a class="btn btn-outline-primary" asp-controller="Home" asp-action="Index">Вернуться к каталогу</a>
+    </div>
+}
