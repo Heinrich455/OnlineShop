@@ -2,7 +2,11 @@
 
 ## Магазин содержит каталог, корзину, избранное и сравнение:
 
+<details>
+<summary>Главная страница\Каталог</summary>
 <img width="2557" height="1396" alt="Снимок экрана 2026-09-07 141516" src="https://github.com/user-attachments/assets/85d08889-e576-46dd-bc4d-9a3a9fe659ae" />
+</details>
+
 <img width="1914" height="847" alt="Снимок экрана 2026-09-07 141601" src="https://github.com/user-attachments/assets/d2b70ffb-7e2c-4430-a0e8-35fabcf6d8f0" />
 <img width="2559" height="1398" alt="Снимок экрана 2026-09-07 141617" src="https://github.com/user-attachments/assets/f828ca17-5602-40f1-b947-fb8a84bc5946" />
 <img width="2558" height="1395" alt="Снимок экрана 2026-09-07 141637" src="https://github.com/user-attachments/assets/b38deed9-2bef-4642-aa80-932b702c1670" />
