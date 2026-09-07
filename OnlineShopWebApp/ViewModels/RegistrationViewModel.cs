@@ -21,8 +21,11 @@ namespace OnlineShopWebApp.ViewModels
         [Compare("Password", ErrorMessage = "Пароли не совпадают")]
         [DataType(DataType.Password)]
         public string ConfirmPassword { get; set; } = string.Empty;
+
         public bool RememberMe { get; set; }
+
         public string? ReturnUrl { get; set; } 
+
         public RegistrationViewModel() { }
     }
 }

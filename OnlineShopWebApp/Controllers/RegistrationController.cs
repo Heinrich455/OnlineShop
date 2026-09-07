@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using OnlineShop.Db.Interfaces;
 using OnlineShop.Db.Models;
-using OnlineShop.Db.Repositories;
 using OnlineShopWebApp.ViewModels;
 
 namespace OnlineShopWebApp.Controllers
@@ -25,6 +24,7 @@ namespace OnlineShopWebApp.Controllers
                 return View(registration);
 
             var checkEmail = await userManager.FindByEmailAsync(registration.Login);
+
             if (checkEmail != null)
             {
                 ModelState.AddModelError(string.Empty, "Такой пользователь уже сущесвует");
@@ -43,18 +43,36 @@ namespace OnlineShopWebApp.Controllers
                 Email = registration.Login,
                 DateOfRegistration = DateTime.Now 
             };
+             
+            await userManager.CreateAsync(user, registration.Password); 
+            await signInManager.SignInAsync(user, true);
 
             string? anonymousId = HttpContext.Request.Cookies[anonymousIdCookieName];
+
             if (!string.IsNullOrEmpty(anonymousId))
             {
                 var anonymousBasket = await basketStorage.TryGetByAnonymousIdAsync(anonymousId);
-                Basket? basket = anonymousBasket;
-                await basketStorage.DeleteByIdAsync(anonymousBasket.Id);
+                 
+                if (anonymousBasket == null)
+                    return NotFound("Корзина не найдена");
+                 
+                var basket = await basketStorage.TryGetByUserIdAsync(user.Id);
+
+                if(basket == null)
+                { 
+                    anonymousBasket.UserId = user.Id;
+                    await basketStorage.SaveChangesAsync(anonymousBasket);
+                }
+
+               /* else
+                { 
+                    await basketStorage.TransferPositionsFromAnonymousBasketToAuthorizedUserBasketAsync(anonymousBasket, basket);
+                    await basketStorage.DeleteByIdAsync(anonymousBasket.Id);
+                }*/
+                  
+                HttpContext.Response.Cookies.Delete(anonymousIdCookieName);
             }
-
-            await userManager.CreateAsync(user, registration.Password);
-            await signInManager.SignInAsync(user, true);
-
+             
             if (registration.ReturnUrl == null)
                 return RedirectToAction("Index", "User");
 

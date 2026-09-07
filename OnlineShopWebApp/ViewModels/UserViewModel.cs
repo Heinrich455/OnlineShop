@@ -1,6 +1,5 @@
 ﻿using OnlineShop.Db.Models;
 using System.ComponentModel.DataAnnotations;
-using System.Data;
 
 namespace OnlineShopWebApp.ViewModels
 {
@@ -40,7 +39,7 @@ namespace OnlineShopWebApp.ViewModels
             Name = user.Name;
             Address = user.Address;
             Phone = user.PhoneNumber;
-        }
+        } 
         public UserViewModel() { }
     }
 }

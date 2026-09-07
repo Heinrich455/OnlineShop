@@ -15,5 +15,6 @@ namespace OnlineShop.Db.Interfaces
         Task<Basket?> TryGetByIdAsync(int id);
         Task<bool> DeleteByUserIdAsync(int userId);
         Task<bool> DeleteByIdAsync(int Id);
+        Task<bool> TransferPositionsFromAnonymousBasketToAuthorizedUserBasketAsync(Basket anonymousBasket, Basket authorizedUserBasket);
     }
 }

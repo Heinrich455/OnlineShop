@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using NuGet.ContentModel;
 using OnlineShop.Db.Helpers;
 using OnlineShop.Db.Interfaces;
 using OnlineShop.Db.Models;
@@ -39,6 +38,7 @@ namespace OnlineShopWebApp.Controllers
 
             return View("Basket", basket.ToBasketViewModel());
         }
+
         public async Task<IActionResult> AddBook(int bookId)
         {
             Book? book = await booksStorage.TryGetByIdAsync(bookId);
@@ -51,6 +51,7 @@ namespace OnlineShopWebApp.Controllers
               
             return RedirectToAction(nameof(Index));
         }
+
         public async Task<IActionResult> RemoveBook(int bookId)
         {
             Book? book = await booksStorage.TryGetByIdAsync(bookId);
@@ -64,8 +65,10 @@ namespace OnlineShopWebApp.Controllers
                 return NotFound("Корзина не найдена");
 
             await basketStorage.RemoveBookToBasketAsync(basket, book);
+
             return RedirectToAction(nameof(Index));
         }
+
         public async Task<IActionResult> ClearBasket(int basketId)
         {
             Basket? basket = await basketStorage.TryGetByIdAsync(basketId);
@@ -73,8 +76,10 @@ namespace OnlineShopWebApp.Controllers
                 return NotFound($"Корзина с Id - \"{basketId}\" не найдена");
 
             await basketStorage.ClearByIdAsync(basketId);
+
             return RedirectToAction(nameof(Index));
         }
+
         private async Task<Basket> GetOrCreateBasketAsync()
         {
             if (User?.Identity?.IsAuthenticated == true)
@@ -91,6 +96,7 @@ namespace OnlineShopWebApp.Controllers
 
                     await basketStorage.AddAsync(basket);
                 } 
+
                 return basket;
             }
 
@@ -112,9 +118,11 @@ namespace OnlineShopWebApp.Controllers
 
                     await basketStorage.AddAsync(basket);
                 } 
+
                 return basket;
             }
         }
+
         private async Task<Basket?> GetBasketAsync()
         {
             if (User?.Identity?.IsAuthenticated == true)

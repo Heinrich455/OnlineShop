@@ -199,13 +199,22 @@ namespace OnlineShop.Db.Repositories
         {
             try
             {
-                var positions = anonymousBasket.PositionsInBasket.Select(pos => new PositionInBasket
-                {
-                    BookId = pos.BookId,
-                    Quantity = pos.Quantity
-                });
-                  
-                return await AddAsync(authorizedUserBasket);
+                   var positions = anonymousBasket.PositionsInBasket.Select(pos => new PositionInBasket
+                   {
+                       BookId = pos.BookId,
+                       Quantity = pos.Quantity,
+                       BasketId = authorizedUserBasket.Id
+                   });
+
+                   foreach (var position in positions)
+                   {
+                       if(!authorizedUserBasket.PositionsInBasket.Any(p => p.BookId == position.BookId))
+                       {
+                           authorizedUserBasket.PositionsInBasket.Add(position);
+                       }
+                   } 
+                 
+                return await SaveChangesAsync(authorizedUserBasket);
             }
 
             catch (Exception ex)

@@ -18,7 +18,8 @@ namespace OnlineShopWebApp.Areas.Admin.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(RegistrationViewModel registration)
         {
-            if (this.ModelStateIsNotValid() is { } error) // конструкция x is { } y - Проверяет, что x не null - { }, и если да — присваивает его значение переменной y.
+            if (this.ModelStateIsNotValid() is { } error) // конструкция x is { } y - Проверяет, что x не null - { },
+                                                          // и если да — присваивает его значение переменной y.
                 return error;
              
             var checkEmail = await userManager.FindByEmailAsync(registration.Login);
@@ -88,7 +89,8 @@ namespace OnlineShopWebApp.Areas.Admin.Controllers
             if (userExists == null)
                 return Json(new { success = false, message = "Пользователь не найден." });
 
-            if (this.ModelStateIsNotValid() is { } error) // конструкция x is { } y - Проверяет, что x не null - { }, и если да — присваивает его значение переменной y.
+            if (this.ModelStateIsNotValid() is { } error) // конструкция x is { } y - Проверяет, что x не null - { },
+                                                          // и если да — присваивает его значение переменной y.
                 return error;
 
             if (!string.IsNullOrWhiteSpace(userViewModel.Name))
@@ -111,7 +113,8 @@ namespace OnlineShopWebApp.Areas.Admin.Controllers
             if (userExists == null)
                 return Json(new { success = false, message = "Пользователь не найден." });
 
-            if (this.ModelStateIsNotValid() is { } error) // конструкция x is { } y - Проверяет, что x не null - { }, и если да — присваивает его значение переменной y.
+            if (this.ModelStateIsNotValid() is { } error) // конструкция x is { } y - Проверяет, что x не null - { },
+                                                          // и если да — присваивает его значение переменной y.
                 return error;
 
             if (!string.IsNullOrWhiteSpace(userViewModel.Password))
@@ -131,4 +134,4 @@ namespace OnlineShopWebApp.Areas.Admin.Controllers
             return Json(new { success = true });
         }
     }
-}
+} 
