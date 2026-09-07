@@ -1,18 +1,18 @@
-#Книжный онлайн магазин, который создавался в рамках курса с куратором и ревью.
+# Книжный онлайн магазин, который создавался в рамках курса с куратором и ревью.
 
-#Магазин содержит каталог, корзину, избранное и сравнение:
+# Магазин содержит каталог, корзину, избранное и сравнение:
 
 <img width="2557" height="1396" alt="Снимок экрана 2026-09-07 141516" src="https://github.com/user-attachments/assets/85d08889-e576-46dd-bc4d-9a3a9fe659ae" />
 <img width="1914" height="847" alt="Снимок экрана 2026-09-07 141601" src="https://github.com/user-attachments/assets/d2b70ffb-7e2c-4430-a0e8-35fabcf6d8f0" />
 <img width="2559" height="1398" alt="Снимок экрана 2026-09-07 141617" src="https://github.com/user-attachments/assets/f828ca17-5602-40f1-b947-fb8a84bc5946" />
 <img width="2558" height="1395" alt="Снимок экрана 2026-09-07 141637" src="https://github.com/user-attachments/assets/b38deed9-2bef-4642-aa80-932b702c1670" />
 
-#Реализованы регистрация и авторизация:
+# Реализованы регистрация и авторизация:
 
 <img width="835" height="744" alt="Снимок экрана 2026-09-07 141534" src="https://github.com/user-attachments/assets/529667db-de23-4bb0-8b50-0f17a70ee744" />
 <img width="989" height="808" alt="Снимок экрана 2026-09-07 141551" src="https://github.com/user-attachments/assets/87c6ae75-5a20-46b2-9674-3c67c84c3d25" />
 
-#Также для админа реализована админ панель с отслеживанием и возможностью изменения заказов, ролей, пользователей, товаров:
+# Также для админа реализована админ панель с отслеживанием и возможностью изменения заказов, ролей, пользователей, товаров:
 
 <img width="2559" height="1396" alt="Снимок экрана 2026-09-07 141803" src="https://github.com/user-attachments/assets/05bf478e-78b3-49f4-a99f-bda0f227bf6f" />
 <img width="1739" height="1356" alt="Снимок экрана 2026-09-07 141835" src="https://github.com/user-attachments/assets/57a38873-afb1-4d43-b4e4-f641d8835048" />
